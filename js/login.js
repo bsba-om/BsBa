@@ -2,6 +2,7 @@
 // Login Page JavaScript
 // ========================================
 import { createParticles } from './particles.js';
+import { supabase } from './supabase.js';
 
 // ========================================
 // Dropdown Functionality
@@ -47,6 +48,17 @@ function initDropdown() {
 
         items.forEach(i => i.classList.remove('selected'));
         item.classList.add('selected');
+
+        // Show/hide create account section based on role
+        const createAccountSection = document.getElementById('createAccountSection');
+        if (createAccountSection) {
+            if (value === 'instructor') {
+                createAccountSection.style.display = 'block';
+                createAccountSection.style.animation = 'fadeInUp 0.4s ease-out';
+            } else {
+                createAccountSection.style.display = 'none';
+            }
+        }
 
         closeDropdown();
     }
@@ -121,7 +133,7 @@ function showToast(message, isError = false) {
 }
 
 // ========================================
-// Form Submission
+// Form Submission with Supabase Auth
 // ========================================
 function initForm(getSelectedRole) {
     const form = document.getElementById('loginForm');
@@ -129,7 +141,7 @@ function initForm(getSelectedRole) {
 
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const role = getSelectedRole();
@@ -160,22 +172,38 @@ function initForm(getSelectedRole) {
         loginBtn.classList.add('loading');
         loginBtn.disabled = true;
 
-        // Simulate login
-        setTimeout(() => {
+        try {
+            // Sign in with Supabase
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: username,
+                password: password,
+            });
+
+            if (error) {
+                showToast(error.message || 'Login failed. Please check your credentials.', true);
+            } else {
+                const roleLabel = role === 'program_head' ? 'Program Head' : 'Instructor';
+                showToast(`Welcome! Logged in as ${roleLabel}`);
+
+                // Store role in localStorage for later use
+                localStorage.setItem('userRole', role);
+                localStorage.setItem('userSession', JSON.stringify(data.session));
+
+                // Reset form after success
+                setTimeout(() => {
+                    form.reset();
+                    document.getElementById('selectedRole').textContent = 'Select Role';
+                    document.getElementById('selectedRole').classList.add('placeholder');
+                    document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
+                }, 2000);
+            }
+        } catch (err) {
+            showToast('An unexpected error occurred. Please try again.', true);
+            console.error('Login error:', err);
+        } finally {
             loginBtn.classList.remove('loading');
             loginBtn.disabled = false;
-
-            const roleLabel = role === 'program_head' ? 'Program Head' : 'Instructor';
-            showToast(`Welcome! Logged in as ${roleLabel}`);
-
-            // Reset form after success
-            setTimeout(() => {
-                form.reset();
-                document.getElementById('selectedRole').textContent = 'Select Role';
-                document.getElementById('selectedRole').classList.add('placeholder');
-                document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
-            }, 2000);
-        }, 1500);
+        }
     });
 }
 

@@ -2,6 +2,7 @@
 // Forgot Password Page JavaScript
 // ========================================
 import { createParticles } from './particles.js';
+import { supabase } from './supabase.js';
 
 // ========================================
 // Toast Notification
@@ -65,7 +66,7 @@ function updateStepIndicator(step) {
 }
 
 // ========================================
-// Step 1: Email Form
+// Step 1: Email Form - Send Password Reset via Supabase
 // ========================================
 function initEmailForm() {
     const form = document.getElementById('emailForm');
@@ -75,7 +76,7 @@ function initEmailForm() {
 
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const email = emailInput.value.trim();
@@ -94,26 +95,37 @@ function initEmailForm() {
         sendCodeBtn.classList.add('loading');
         sendCodeBtn.disabled = true;
 
-        // Simulate sending code
-        setTimeout(() => {
+        try {
+            // Send password reset email via Supabase
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin + '/forgot_password.html',
+            });
+
+            if (error) {
+                showToast(error.message || 'Failed to send reset email. Please try again.', true);
+            } else {
+                showToast('Password reset email sent successfully!');
+
+                // Show email in step 2
+                emailDisplay.textContent = email;
+
+                // Move to step 2
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+                updateStepIndicator(2);
+
+                // Focus first OTP input
+                setTimeout(() => {
+                    document.querySelector('.otp-input[data-index="0"]').focus();
+                }, 100);
+            }
+        } catch (err) {
+            showToast('An unexpected error occurred. Please try again.', true);
+            console.error('Password reset error:', err);
+        } finally {
             sendCodeBtn.classList.remove('loading');
             sendCodeBtn.disabled = false;
-
-            showToast('Verification code sent successfully!');
-
-            // Show email in step 2
-            emailDisplay.textContent = email;
-
-            // Move to step 2
-            document.getElementById('step1').style.display = 'none';
-            document.getElementById('step2').style.display = 'block';
-            updateStepIndicator(2);
-
-            // Focus first OTP input
-            setTimeout(() => {
-                document.querySelector('.otp-input[data-index="0"]').focus();
-            }, 100);
-        }, 1500);
+        }
     });
 }
 
@@ -189,10 +201,11 @@ function initOTPForm() {
     // Form submission
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const code = otpCode.value;
+        const email = document.getElementById('emailDisplay').textContent;
 
         if (code.length !== 6) {
             showToast('Please enter the complete 6-digit code!', true);
@@ -203,13 +216,20 @@ function initOTPForm() {
         verifyBtn.classList.add('loading');
         verifyBtn.disabled = true;
 
-        // Simulate verification
-        setTimeout(() => {
-            verifyBtn.classList.remove('loading');
-            verifyBtn.disabled = false;
+        try {
+            // Verify OTP with Supabase
+            const { data, error } = await supabase.auth.verifyOtp({
+                email: email,
+                token: code,
+                type: 'recovery',
+            });
 
-            // For demo: accept any 6-digit code
-            if (code === '123456') {
+            if (error) {
+                showToast(error.message || 'Invalid verification code!', true);
+                // Clear inputs
+                otpInputs.forEach(input => input.value = '');
+                otpInputs[0].focus();
+            } else {
                 showToast('Verification successful!');
 
                 // Move to step 3
@@ -222,25 +242,38 @@ function initOTPForm() {
                 setTimeout(() => {
                     document.getElementById('newPassword').focus();
                 }, 100);
-            } else {
-                showToast('Invalid verification code!', true);
-                // Clear inputs
-                otpInputs.forEach(input => input.value = '');
-                otpInputs[0].focus();
             }
-        }, 1500);
+        } catch (err) {
+            showToast('An unexpected error occurred. Please try again.', true);
+            console.error('OTP verification error:', err);
+        } finally {
+            verifyBtn.classList.remove('loading');
+            verifyBtn.disabled = false;
+        }
     });
 
     // Resend code
     if (resendLink) {
-        resendLink.addEventListener('click', (e) => {
+        resendLink.addEventListener('click', async (e) => {
             e.preventDefault();
-            
-            // Simulate resending code
+
             const email = document.getElementById('emailDisplay').textContent;
-            
-            showToast(`New verification code sent to ${email}!`);
-            
+
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + '/forgot_password.html',
+                });
+
+                if (error) {
+                    showToast(error.message || 'Failed to resend code.', true);
+                } else {
+                    showToast(`New verification code sent to ${email}!`);
+                }
+            } catch (err) {
+                showToast('Failed to resend code. Please try again.', true);
+                console.error('Resend error:', err);
+            }
+
             // Clear OTP inputs
             otpInputs.forEach(input => input.value = '');
             otpInputs[0].focus();
@@ -249,7 +282,7 @@ function initOTPForm() {
 }
 
 // ========================================
-// Step 3: Password Reset
+// Step 3: Password Reset with Supabase
 // ========================================
 function initPasswordForm() {
     const form = document.getElementById('passwordForm');
@@ -260,10 +293,12 @@ function initPasswordForm() {
     const strengthText = document.getElementById('strengthText');
 
     // Password strength indicator
-    newPassword.addEventListener('input', () => {
-        const password = newPassword.value;
-        updateStrength(password);
-    });
+    if (newPassword) {
+        newPassword.addEventListener('input', () => {
+            const password = newPassword.value;
+            updateStrength(password);
+        });
+    }
 
     function updateStrength(password) {
         strengthFill.className = 'strength-fill';
@@ -303,7 +338,7 @@ function initPasswordForm() {
     // Form submission
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const password = newPassword.value;
@@ -323,18 +358,29 @@ function initPasswordForm() {
         resetBtn.classList.add('loading');
         resetBtn.disabled = true;
 
-        // Simulate password reset
-        setTimeout(() => {
+        try {
+            // Update password via Supabase
+            const { error } = await supabase.auth.updateUser({
+                password: password,
+            });
+
+            if (error) {
+                showToast(error.message || 'Failed to reset password. Please try again.', true);
+            } else {
+                showToast('Password reset successfully!');
+
+                // Redirect to login after success
+                setTimeout(() => {
+                    window.location.href = './login.html';
+                }, 1500);
+            }
+        } catch (err) {
+            showToast('An unexpected error occurred. Please try again.', true);
+            console.error('Password reset error:', err);
+        } finally {
             resetBtn.classList.remove('loading');
             resetBtn.disabled = false;
-
-            showToast('Password reset successfully!');
-
-            // Redirect to login after success
-            setTimeout(() => {
-                window.location.href = './login.html';
-            }, 1500);
-        }, 1500);
+        }
     });
 }
 
@@ -373,6 +419,42 @@ function initInputAnimations() {
 }
 
 // ========================================
+// Check for Recovery Token in URL (from Supabase email link)
+// ========================================
+async function checkRecoveryToken() {
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    const accessToken = hashParams.get('access_token');
+    const type = hashParams.get('type');
+
+    if (accessToken && type === 'recovery') {
+        // User clicked the recovery link from email, skip to step 3
+        try {
+            const { error } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: hashParams.get('refresh_token') || '',
+            });
+
+            if (!error) {
+                // Skip directly to step 3 (new password)
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'none';
+                document.getElementById('step3').style.display = 'block';
+                document.getElementById('step3').classList.add('active');
+                updateStepIndicator(3);
+
+                showToast('Please enter your new password.');
+
+                setTimeout(() => {
+                    document.getElementById('newPassword').focus();
+                }, 100);
+            }
+        } catch (err) {
+            console.error('Recovery token error:', err);
+        }
+    }
+}
+
+// ========================================
 // Initialize Everything
 // ========================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -382,4 +464,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordForm();
     initInputAnimations();
     updateStepIndicator(1);
+    checkRecoveryToken();
 });

@@ -6,9 +6,11 @@ body.login-page {
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: relative;
     background: var(--off-white);
+    padding: 20px 0;
 }
 
 /* ========================================
@@ -50,7 +52,7 @@ body.login-page {
     max-width: 95vw;
     min-height: 600px;
     border-radius: 24px;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: var(--shadow-card), 0 0 80px rgba(212, 168, 67, 0.08);
     animation: fadeInUp 0.8s ease-out;
 }
@@ -244,10 +246,12 @@ body.login-page {
     flex: 1;
     background: var(--white);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 40px 36px;
     position: relative;
+    overflow-y: auto;
+    max-height: 100vh;
 }
 
 .login-panel::before {
@@ -264,6 +268,7 @@ body.login-page {
     width: 100%;
     max-width: 360px;
     animation: fadeInRight 0.8s ease-out 0.4s both;
+    flex-shrink: 0;
 }
 
 @keyframes fadeInRight {
@@ -762,6 +767,73 @@ body.login-page {
 }
 
 /* ========================================
+   Create Account Section
+   ======================================== */
+.create-account-section {
+    margin-top: 20px;
+}
+
+.create-account-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.create-account-divider::before,
+.create-account-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+}
+
+.create-account-divider span {
+    font-size: 0.75rem;
+    color: var(--light-text);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.create-account-btn {
+    width: 100%;
+    padding: 12px 24px;
+    background: transparent;
+    color: var(--gold-dark);
+    border: 2px solid var(--gold-primary);
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: var(--transition);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+}
+
+.create-account-btn:hover {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary), var(--yellow));
+    color: var(--white);
+    box-shadow: var(--shadow-gold);
+    transform: translateY(-2px);
+}
+
+.create-account-btn:hover i {
+    color: var(--white);
+}
+
+.create-account-btn i {
+    font-size: 0.9rem;
+    color: var(--gold-dark);
+    transition: var(--transition);
+}
+
+/* ========================================
    Login Footer
    ======================================== */
 .login-footer {
@@ -794,6 +866,12 @@ body.login-page {
         max-width: 420px;
         min-height: auto;
         margin: 16px;
+        padding-bottom: 20px;
+    }
+
+    body.login-page {
+        align-items: flex-start;
+        padding-top: 20px;
     }
 
     .branding-panel {
@@ -823,6 +901,8 @@ body.login-page {
 
     .login-panel {
         padding: 28px 24px;
+        max-height: none;
+        overflow-y: visible;
     }
 
     .login-panel::before {
@@ -839,7 +919,8 @@ body.login-page {
         margin: 8px;
     }
 
-    .login-card {
+    .login-card,
+    .register-card {
         max-width: 100%;
     }
 
