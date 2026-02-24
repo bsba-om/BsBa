@@ -1,8 +1,39 @@
 // ========================================
-// Login Page JavaScript
+// Login Page JavaScript - With Supabase Auth
 // ========================================
 import { createParticles } from './particles.js';
 import { supabase } from './supabase.js';
+
+// ========================================
+// Check if already logged in
+// ========================================
+async function checkExistingSession() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+            // User is already logged in, check their role
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', session.user.id)
+                .single();
+
+            if (profile) {
+                redirectToDashboard(profile.role);
+            }
+        }
+    } catch (err) {
+        console.log('No existing session');
+    }
+}
+
+function redirectToDashboard(role) {
+    if (role === 'program_head') {
+        window.location.href = './program_head_dashboard.html';
+    } else {
+        window.location.href = './instructor_dashboard.html';
+    }
+}
 
 // ========================================
 // Dropdown Functionality
@@ -49,7 +80,6 @@ function initDropdown() {
         items.forEach(i => i.classList.remove('selected'));
         item.classList.add('selected');
 
-        // Show/hide create account section based on role
         const createAccountSection = document.getElementById('createAccountSection');
         if (createAccountSection) {
             if (value === 'instructor') {
@@ -133,7 +163,38 @@ function showToast(message, isError = false) {
 }
 
 // ========================================
-// Form Submission with Supabase Auth
+// Google OAuth Sign In
+// ========================================
+function initGoogleOAuth() {
+    const googleBtn = document.getElementById('googleOAuthBtn');
+    if (!googleBtn) return;
+
+    googleBtn.addEventListener('click', async () => {
+        googleBtn.classList.add('loading');
+
+        try {
+            const { data, error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: window.location.origin + '/instructor_dashboard.html',
+                },
+            });
+
+            if (error) {
+                showToast(error.message || 'Google sign-in failed. Please try again.', true);
+                googleBtn.classList.remove('loading');
+            }
+            // If successful, the browser will redirect to Google's OAuth page
+        } catch (err) {
+            showToast('An unexpected error occurred. Please try again.', true);
+            console.error('Google OAuth error:', err);
+            googleBtn.classList.remove('loading');
+        }
+    });
+}
+
+// ========================================
+// Form Submission - Supabase Auth
 // ========================================
 function initForm(getSelectedRole) {
     const form = document.getElementById('loginForm');
@@ -145,7 +206,7 @@ function initForm(getSelectedRole) {
         e.preventDefault();
 
         const role = getSelectedRole();
-        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('username').value.trim();
         const password = document.getElementById('password').value.trim();
 
         if (!role) {
@@ -158,8 +219,8 @@ function initForm(getSelectedRole) {
             return;
         }
 
-        if (!username) {
-            showToast('Please enter your username or email!', true);
+        if (!email) {
+            showToast('Please enter your email!', true);
             return;
         }
 
@@ -173,30 +234,52 @@ function initForm(getSelectedRole) {
         loginBtn.disabled = true;
 
         try {
-            // Sign in with Supabase
+            // Sign in with Supabase Auth
             const { data, error } = await supabase.auth.signInWithPassword({
-                email: username,
+                email: email,
                 password: password,
             });
 
             if (error) {
                 showToast(error.message || 'Login failed. Please check your credentials.', true);
-            } else {
-                const roleLabel = role === 'program_head' ? 'Program Head' : 'Instructor';
-                showToast(`Welcome! Logged in as ${roleLabel}`);
-
-                // Store role in localStorage for later use
-                localStorage.setItem('userRole', role);
-                localStorage.setItem('userSession', JSON.stringify(data.session));
-
-                // Reset form after success
-                setTimeout(() => {
-                    form.reset();
-                    document.getElementById('selectedRole').textContent = 'Select Role';
-                    document.getElementById('selectedRole').classList.add('placeholder');
-                    document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
-                }, 2000);
+                return;
             }
+
+            // Check user's role from profiles table
+            const { data: profile, error: profileError } = await supabase
+                .from('profiles')
+                .select('role, first_name, last_name')
+                .eq('id', data.user.id)
+                .single();
+
+            if (profileError) {
+                // If profile doesn't exist yet (e.g., Google OAuth user), create one
+                showToast('Login successful!');
+                localStorage.setItem('userRole', role);
+                setTimeout(() => {
+                    redirectToDashboard(role);
+                }, 1000);
+                return;
+            }
+
+            // Verify the selected role matches the user's actual role
+            if (profile.role !== role) {
+                showToast(`Your account is registered as ${profile.role === 'program_head' ? 'Program Head' : 'Instructor'}. Please select the correct role.`, true);
+                await supabase.auth.signOut();
+                return;
+            }
+
+            const roleLabel = role === 'program_head' ? 'Program Head' : 'Instructor';
+            showToast(`Welcome back, ${profile.first_name || roleLabel}!`);
+
+            // Store role in localStorage
+            localStorage.setItem('userRole', role);
+
+            // Redirect based on role
+            setTimeout(() => {
+                redirectToDashboard(role);
+            }, 1000);
+
         } catch (err) {
             showToast('An unexpected error occurred. Please try again.', true);
             console.error('Login error:', err);
@@ -226,13 +309,15 @@ function initInputAnimations() {
     });
 }
 
-// ========================================
+// =========================================
 // Initialize Everything
 // ========================================
 document.addEventListener('DOMContentLoaded', () => {
     createParticles('particles');
+    checkExistingSession();
     const getSelectedRole = initDropdown();
     initPasswordToggle();
     initForm(getSelectedRole);
+    initGoogleOAuth();
     initInputAnimations();
 });

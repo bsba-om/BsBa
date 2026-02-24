@@ -1,5 +1,5 @@
 // ========================================
-// Register Instructor Page JavaScript
+// Register Instructor Page JavaScript - With Supabase Auth
 // ========================================
 import { createParticles } from './particles.js';
 import { supabase } from './supabase.js';
@@ -100,7 +100,7 @@ function initPasswordRequirements() {
 }
 
 // ========================================
-// Registration Form with Supabase Auth
+// Registration Form - Supabase Auth SignUp
 // ========================================
 function initRegisterForm() {
     const form = document.getElementById('registerForm');
@@ -159,7 +159,8 @@ function initRegisterForm() {
         registerBtn.disabled = true;
 
         try {
-            // Sign up with Supabase
+            // Sign up with Supabase Auth
+            // The handle_new_user trigger will automatically create the profile
             const { data, error } = await supabase.auth.signUp({
                 email: email,
                 password: password,
@@ -169,25 +170,40 @@ function initRegisterForm() {
                         last_name: lastName,
                         role: 'instructor',
                     },
+                    emailRedirectTo: window.location.origin + '/login.html',
                 },
             });
 
             if (error) {
                 showToast(error.message || 'Registration failed. Please try again.', true);
-            } else {
-                showToast('Account created successfully!');
-
-                // Show success overlay
-                const successOverlay = document.getElementById('successOverlay');
-                if (successOverlay) {
-                    successOverlay.classList.add('active');
-                }
-
-                // Redirect to login after delay
-                setTimeout(() => {
-                    window.location.href = './login.html';
-                }, 3000);
+                return;
             }
+
+            // Check if email confirmation is required
+            if (data.user && data.user.identities && data.user.identities.length === 0) {
+                showToast('An account with this email already exists!', true);
+                return;
+            }
+
+            // Registration successful
+            showToast('Account created! Please check your email to confirm your account.');
+
+            // Show success overlay
+            const successOverlay = document.getElementById('successOverlay');
+            if (successOverlay) {
+                // Update the success message
+                const successMsg = successOverlay.querySelector('p');
+                if (successMsg) {
+                    successMsg.textContent = 'Your instructor account has been created. Please check your email to verify your account before logging in.';
+                }
+                successOverlay.classList.add('active');
+            }
+
+            // Redirect to login after delay
+            setTimeout(() => {
+                window.location.href = './login.html';
+            }, 4000);
+
         } catch (err) {
             showToast('An unexpected error occurred. Please try again.', true);
             console.error('Registration error:', err);
@@ -198,9 +214,6 @@ function initRegisterForm() {
     });
 }
 
-// ========================================
-// Input Focus Animation
-// ========================================
 function initInputAnimations() {
     const inputs = document.querySelectorAll('.input-wrapper input');
 
