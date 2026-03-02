@@ -217,6 +217,11 @@ function navigateToPage(page, yearLevel) {
             if (topbarSubtitle) topbarSubtitle.textContent = 'Manage and monitor your assigned mentees';
             renderMenteesPage(yearLevel || '1');
             break;
+        case 'class':
+            if (topbarTitle) topbarTitle.textContent = 'Class Management';
+            if (topbarSubtitle) topbarSubtitle.textContent = 'Manage your classes, add students, and handle enrollments';
+            initClassPage();
+            break;
     }
 
     currentPage = page;
@@ -888,6 +893,157 @@ function initDeleteModal(year) {
 }
 
 // ========================================
+// Class Page
+// ========================================
+function initClassPage() {
+    // Add Class Toggle Button
+    const addClassBtn = document.getElementById('addClassBtn');
+    const addClassContainer = document.getElementById('addClassContainer');
+    const addClassCloseBtn = document.getElementById('addClassCloseBtn');
+    const addClassForm = document.getElementById('addClassForm');
+
+    // Toggle to show form
+    if (addClassBtn) {
+        addClassBtn.addEventListener('click', () => {
+            addClassBtn.style.display = 'none';
+            addClassContainer.classList.remove('hidden');
+        });
+    }
+
+    // Close button to hide form
+    if (addClassCloseBtn) {
+        addClassCloseBtn.addEventListener('click', () => {
+            addClassContainer.classList.add('hidden');
+            addClassBtn.style.display = 'flex';
+            // Reset form when closing
+            if (addClassForm) addClassForm.reset();
+        });
+    }
+
+    // Add Class Form Submit
+    if (addClassForm) {
+        addClassForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const courseCode = document.getElementById('courseCode').value.trim();
+            const courseName = document.getElementById('courseName').value.trim();
+
+            showToast(`Class ${courseCode} - ${courseName} added successfully!`);
+            addClassForm.reset();
+            // Optionally close the form after adding
+            addClassContainer.classList.add('hidden');
+            addClassBtn.style.display = 'flex';
+        });
+    }
+
+    // Student Search
+    const studentSearch = document.getElementById('studentSearch');
+    const searchYearFilter = document.getElementById('searchYearFilter');
+    const searchCourseFilter = document.getElementById('searchCourseFilter');
+
+    function filterStudents() {
+        const searchVal = studentSearch ? studentSearch.value.toLowerCase().trim() : '';
+        const yearVal = searchYearFilter ? searchYearFilter.value : '';
+        const courseVal = searchCourseFilter ? searchCourseFilter.value : '';
+
+        const studentItems = document.querySelectorAll('.student-item');
+        let visibleCount = 0;
+
+        studentItems.forEach(item => {
+            const name = item.querySelector('.student-name').textContent.toLowerCase();
+            const details = item.querySelector('.student-details').textContent.toLowerCase();
+            
+            const matchesSearch = !searchVal || name.includes(searchVal) || details.includes(searchVal);
+            const matchesYear = !yearVal || details.includes(`year`);
+            const matchesCourse = !courseVal || details.includes(courseVal.toLowerCase());
+
+            if (matchesSearch && matchesYear && matchesCourse) {
+                item.style.display = 'flex';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        const resultCount = document.getElementById('resultCount');
+        if (resultCount) {
+            resultCount.textContent = `${visibleCount} student${visibleCount !== 1 ? 's' : ''} found`;
+        }
+    }
+
+    if (studentSearch) studentSearch.addEventListener('input', filterStudents);
+    if (searchYearFilter) searchYearFilter.addEventListener('change', filterStudents);
+    if (searchCourseFilter) searchCourseFilter.addEventListener('change', filterStudents);
+
+    // Kick Student Buttons
+    document.querySelectorAll('.btn-kick').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const studentItem = btn.closest('.student-item');
+            const studentName = studentItem.querySelector('.student-name').textContent;
+            
+            if (confirm(`Are you sure you want to kick ${studentName} from the class?`)) {
+                studentItem.remove();
+                showToast(`${studentName} has been removed from the class`);
+                filterStudents();
+            }
+        });
+    });
+
+    // Filter Tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            const filter = tab.getAttribute('data-filter');
+            const rows = document.querySelectorAll('#classTableBody tr');
+
+            rows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge');
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else if (statusBadge) {
+                    const isActive = statusBadge.classList.contains('active');
+                    if (filter === 'active' && isActive) {
+                        row.style.display = '';
+                    } else if (filter === 'inactive' && !isActive) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        });
+    });
+
+    // Quick Tools
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tool = btn.getAttribute('data-tool');
+            switch(tool) {
+                case 'export':
+                    showToast('Exporting class list...');
+                    break;
+                case 'import':
+                    showToast('Opening import dialog...');
+                    break;
+                case 'message':
+                    showToast('Opening message composer...');
+                    break;
+                case 'schedule':
+                    showToast('Opening class schedule...');
+                    break;
+                case 'attendance':
+                    showToast('Opening attendance tracker...');
+                    break;
+                case 'grades':
+                    showToast('Opening grade book...');
+                    break;
+            }
+        });
+    });
+}
+
+// ========================================
 // Initialize
 // ========================================
 document.addEventListener('DOMContentLoaded', async () => {
@@ -898,4 +1054,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     initSidebarToggle();
     initMenteesDropdown();
     initNavigation();
+    initLogout();
 });
+
+// ========================================
+// Logout Functionality
+// ========================================
+function initLogout() {
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    async function handleLogout() {
+        try {
+            showToast('Logging out...');
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                showToast('Logout failed. Please try again.', true);
+                return;
+            }
+
+            // Clear local storage
+            localStorage.removeItem('userRole');
+
+            // Redirect to login
+            setTimeout(() => {
+                window.location.href = './login.html';
+            }, 500);
+        } catch (err) {
+            console.error('Logout error:', err);
+            showToast('An error occurred during logout.', true);
+        }
+    }
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
+}

@@ -1,17 +1,11 @@
-// ========================================
-// Login Page JavaScript - With Supabase Auth
-// ========================================
+
 import { createParticles } from './particles.js';
 import { supabase } from './supabase.js';
 
-// ========================================
-// Check if already logged in
-// ========================================
 async function checkExistingSession() {
     try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-            // User is already logged in, check their role
             const { data: profile } = await supabase
                 .from('profiles')
                 .select('role')
@@ -35,9 +29,6 @@ function redirectToDashboard(role) {
     }
 }
 
-// ========================================
-// Dropdown Functionality
-// ========================================
 function initDropdown() {
     const trigger = document.getElementById('dropdownTrigger');
     const menu = document.getElementById('dropdownMenu');
@@ -111,15 +102,11 @@ function initDropdown() {
         }
     });
 
-    // Set initial placeholder style
     selectedRoleText.classList.add('placeholder');
 
     return () => selectedValue;
 }
 
-// ========================================
-// Password Toggle
-// ========================================
 function initPasswordToggle() {
     const toggleBtn = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
@@ -163,8 +150,10 @@ function showToast(message, isError = false) {
 }
 
 // ========================================
-// Google OAuth Sign In
+// Google OAuth Sign In (via Supabase) - DISABLED
+// Use direct Google Sign-In below instead
 // ========================================
+/*
 function initGoogleOAuth() {
     const googleBtn = document.getElementById('googleOAuthBtn');
     if (!googleBtn) return;
@@ -184,13 +173,113 @@ function initGoogleOAuth() {
                 showToast(error.message || 'Google sign-in failed. Please try again.', true);
                 googleBtn.classList.remove('loading');
             }
-            // If successful, the browser will redirect to Google's OAuth page
         } catch (err) {
             showToast('An unexpected error occurred. Please try again.', true);
             console.error('Google OAuth error:', err);
             googleBtn.classList.remove('loading');
         }
     });
+}
+*/
+window.handleGoogleCredentialResponse = async function(response) {
+    const googleBtn = document.getElementById('googleOAuthBtn');
+    if (googleBtn) googleBtn.classList.add('loading');
+
+    try {
+        const responsePayload = parseJwt(response.credential);
+        
+        console.log('Google Sign-In Success:', responsePayload);
+        
+        // Check if user has a valid email from google.com or gschool.edu
+        const allowedDomains = ['google.com', 'gmail.com', 'gschool.edu'];
+        const userEmail = responsePayload.email;
+        const userDomain = userEmail.split('@')[1];
+        
+        localStorage.setItem('googleUser', JSON.stringify({
+            email: responsePayload.email,
+            name: responsePayload.name,
+            picture: responsePayload.picture,
+            given_name: responsePayload.given_name,
+            family_name: responsePayload.family_name
+        }));
+
+        // Try to sign in with Supabase using the Google email
+        // First check if user exists
+        const { data: existingUser } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('email', responsePayload.email)
+            .single();
+
+        if (existingUser) {
+            // User exists, redirect to their dashboard
+            showToast(`Welcome back, ${responsePayload.given_name || 'User'}!`);
+            localStorage.setItem('userRole', existingUser.role);
+            setTimeout(() => {
+                redirectToDashboard(existingUser.role);
+            }, 1000);
+        } else {
+            // New Google user - show message to contact admin
+            showToast('Please contact your administrator to set up your account.', true);
+            localStorage.removeItem('googleUser');
+        }
+
+    } catch (err) {
+        console.error('Google Sign-In Error:', err);
+        showToast('Google sign-in failed. Please try again.', true);
+    } finally {
+        if (googleBtn) googleBtn.classList.remove('loading');
+    }
+};
+
+// Helper function to decode JWT
+function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+}
+
+// Initialize Google Sign-In button rendering
+function initGoogleDirectSignIn() {
+    // Wait for Google script to load and client ID to be set
+    const initGoogleButton = () => {
+        const clientId = window.GOOGLE_CLIENT_ID;
+        if (!clientId) {
+            // Retry after a short delay
+            setTimeout(initGoogleButton, 100);
+            return;
+        }
+
+        // Set the client_id attribute
+        const gIdOnload = document.getElementById('g_id_onload');
+        if (gIdOnload) {
+            gIdOnload.setAttribute('data-client_id', clientId);
+        }
+
+        // Render the Google button if needed
+        if (google && google.accounts && google.accounts.id) {
+            google.accounts.id.renderButton(
+                document.getElementById('googleOAuthBtn'),
+                {
+                    theme: 'outline',
+                    size: 'large',
+                    width: '100%',
+                    text: 'signin_with',
+                    logo_alignment: 'left'
+                }
+            );
+        }
+    };
+
+    // Start initialization
+    if (document.readyState === 'complete') {
+        initGoogleButton();
+    } else {
+        window.addEventListener('load', initGoogleButton);
+    }
 }
 
 // ========================================
@@ -318,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const getSelectedRole = initDropdown();
     initPasswordToggle();
     initForm(getSelectedRole);
-    initGoogleOAuth();
+    // initGoogleOAuth(); // Disabled - using direct Google Sign-In instead
+    initGoogleDirectSignIn();
     initInputAnimations();
 });
