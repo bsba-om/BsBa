@@ -57,7 +57,6 @@
         </div>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -73,6 +72,35 @@
         </div>
     </footer>
 
+    <script>
+        // Add refresh button functionality to navbar
+        function addRefreshButton() {
+            var navLinks = document.getElementById('navLinks');
+            if (navLinks) {
+                var refreshLi = document.createElement('li');
+                var refreshLink = document.createElement('a');
+                refreshLink.href = 'javascript:void(0)';
+                refreshLink.className = 'nav-refresh-btn';
+                refreshLink.title = 'Refresh';
+                refreshLink.onclick = function() { location.reload(); };
+                refreshLink.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                refreshLi.appendChild(refreshLink);
+                navLinks.insertBefore(refreshLi, navLinks.firstChild);
+            }
+        }
+        
+        // Auto-refresh on first visit (first time opening the site)
+        if (!sessionStorage.getItem('siteVisited')) {
+            sessionStorage.setItem('siteVisited', 'true');
+            // Refresh once on first visit to ensure fresh content
+            setTimeout(function() {
+                window.location.reload();
+            }, 500);
+        }
+        
+        // Add refresh button when DOM is ready
+        document.addEventListener('DOMContentLoaded', addRefreshButton);
+    </script>
     <script type="module" src="./js/landing.js"></script>
 </body>
 

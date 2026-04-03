@@ -1,6 +1,4 @@
-/* ========================================
-   Login Page Body
-   ======================================== */
+
 body.login-page {
     min-height: 100vh;
     display: flex;
@@ -13,9 +11,6 @@ body.login-page {
     padding: 20px 0;
 }
 
-/* ========================================
-   Background
-   ======================================== */
 .bg-image {
     position: fixed;
     top: 0;
@@ -41,9 +36,6 @@ body.login-page {
     z-index: 1;
 }
 
-/* ========================================
-   Main Container
-   ======================================== */
 .main-container {
     position: relative;
     z-index: 10;
@@ -68,9 +60,6 @@ body.login-page {
     }
 }
 
-/* ========================================
-   Branding Panel (Left) - Gold/White Theme
-   ======================================== */
 .branding-panel {
     flex: 1;
     background: linear-gradient(160deg, #B8860B 0%, #D4A843 40%, #F0D68A 100%);
@@ -897,6 +886,22 @@ body.login-page {
 .google-icon {
     width: 20px;
     height: 20px;
+}
+
+/* Google Sign-In Wrapper - Center the button */
+.google-signin-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+.google-signin-wrapper .g_id_signin {
+    text-align: center;
+}
+
+.google-signin-wrapper iframe {
+    margin: 0 auto;
 }
 
 /* ========================================

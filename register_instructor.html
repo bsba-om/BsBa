@@ -323,8 +323,8 @@
                     <div class="register-icon-wrapper">
                         <i class="fas fa-chalkboard-teacher"></i>
                     </div>
-                    <h2>Create Account</h2>
-                    <p class="login-subtitle">Register as an Instructor</p>
+                    <h2>Sign Up</h2>
+                    <p class="login-subtitle">Register your Institutional Account</p>
                 </div>
 
                 <!-- Registration Form -->
@@ -353,7 +353,16 @@
                         <label class="field-label">Email Address</label>
                         <div class="input-wrapper">
                             <i class="fas fa-envelope input-icon"></i>
-                            <input type="email" id="email" placeholder="Enter your email address" required>
+                            <input type="email" id="email" placeholder="Enter your institutional email" required>
+                            <div class="input-focus-line"></div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="field-label">Employee ID</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-id-badge input-icon"></i>
+                            <input type="text" id="employeeId" placeholder="Enter your Employee ID">
                             <div class="input-focus-line"></div>
                         </div>
                     </div>
@@ -394,7 +403,7 @@
                     </label>
 
                     <button type="submit" class="login-btn" id="registerBtn">
-                        <span class="btn-text">Create Account</span>
+                        <span class="btn-text">Sign Up</span>
                         <span class="btn-loader" id="btnLoader">
                             <i class="fas fa-spinner fa-spin"></i>
                         </span>
@@ -416,10 +425,10 @@
     <div class="success-overlay" id="successOverlay">
         <div class="success-modal">
             <div class="success-icon">
-                <i class="fas fa-check"></i>
+                <i class="fas fa-envelope"></i>
             </div>
-            <h3>Account Created!</h3>
-            <p>Your instructor account has been created successfully. You will be redirected to the login page.</p>
+            <h3>Check Your Email!</h3>
+            <p>We've sent a confirmation link to your email address. Please click the link to verify your account before logging in.</p>
             <button class="login-btn" id="goToLoginBtn" onclick="window.location.href='./login.html'">
                 <span class="btn-text">Go to Login</span>
                 <i class="fas fa-arrow-right btn-arrow"></i>

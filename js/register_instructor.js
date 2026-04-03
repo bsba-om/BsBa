@@ -114,6 +114,7 @@ function initRegisterForm() {
         const firstName = document.getElementById('firstName').value.trim();
         const lastName = document.getElementById('lastName').value.trim();
         const email = document.getElementById('email').value.trim();
+        const employeeId = document.getElementById('employeeId') ? document.getElementById('employeeId').value.trim() : '';
         const password = document.getElementById('password').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
         const agreeTerms = document.getElementById('agreeTerms').checked;
@@ -169,6 +170,7 @@ function initRegisterForm() {
                         first_name: firstName,
                         last_name: lastName,
                         role: 'instructor',
+                        employee_id: employeeId,
                     },
                     emailRedirectTo: window.location.origin + '/login.html',
                 },
@@ -185,8 +187,16 @@ function initRegisterForm() {
                 return;
             }
 
-            // Registration successful
-            showToast('Account created! Please check your email to confirm your account.');
+            // If employee ID provided, save to profiles table
+            if (employeeId && data.user) {
+                await supabase
+                    .from('profiles')
+                    .update({ employee_id: employeeId })
+                    .eq('id', data.user.id);
+            }
+
+            // Registration successful - confirmation email sent
+            showToast('Sign up successful! Please check your email to confirm your account.');
 
             // Show success overlay
             const successOverlay = document.getElementById('successOverlay');
@@ -194,7 +204,7 @@ function initRegisterForm() {
                 // Update the success message
                 const successMsg = successOverlay.querySelector('p');
                 if (successMsg) {
-                    successMsg.textContent = 'Your instructor account has been created. Please check your email to verify your account before logging in.';
+                    successMsg.textContent = "We've sent a confirmation link to your email address. Please click the link to verify your account before logging in.";
                 }
                 successOverlay.classList.add('active');
             }

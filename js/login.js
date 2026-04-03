@@ -4,20 +4,47 @@ import { supabase } from './supabase.js';
 
 async function checkExistingSession() {
     try {
+        // First try to get session from Supabase
         const { data: { session } } = await supabase.auth.getSession();
+        
         if (session) {
-            const { data: profile } = await supabase
+            console.log('Session found, checking profile...');
+            const { data: profile, error } = await supabase
                 .from('profiles')
                 .select('role')
                 .eq('id', session.user.id)
                 .single();
 
-            if (profile) {
+            if (profile && profile.role) {
+                console.log('Profile found, redirecting to:', profile.role);
+                localStorage.setItem('userRole', profile.role);
                 redirectToDashboard(profile.role);
+                return;
+            } else if (session.user.email) {
+                // Check by email if no profile by ID
+                const { data: profileByEmail } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('email', session.user.email)
+                    .single();
+                
+                if (profileByEmail && profileByEmail.role) {
+                    console.log('Profile by email found, redirecting to:', profileByEmail.role);
+                    localStorage.setItem('userRole', profileByEmail.role);
+                    redirectToDashboard(profileByEmail.role);
+                    return;
+                }
             }
+            
+            // If profile exists but no role, still redirect to instructor
+            console.log('No role found, redirecting to instructor dashboard');
+            localStorage.setItem('userRole', 'instructor');
+            redirectToDashboard('instructor');
+        } else {
+            console.log('No session found');
         }
     } catch (err) {
-        console.log('No existing session');
+        console.log('Session check error:', err.message);
     }
 }
 
@@ -190,11 +217,7 @@ window.handleGoogleCredentialResponse = async function(response) {
         
         console.log('Google Sign-In Success:', responsePayload);
         
-        // Check if user has a valid email from google.com or gschool.edu
-        const allowedDomains = ['google.com', 'gmail.com', 'gschool.edu'];
-        const userEmail = responsePayload.email;
-        const userDomain = userEmail.split('@')[1];
-        
+        // Store Google user info
         localStorage.setItem('googleUser', JSON.stringify({
             email: responsePayload.email,
             name: responsePayload.name,
@@ -203,24 +226,24 @@ window.handleGoogleCredentialResponse = async function(response) {
             family_name: responsePayload.family_name
         }));
 
-        // Try to sign in with Supabase using the Google email
-        // First check if user exists
-        const { data: existingUser } = await supabase
+        // Check if user exists in profiles table by email
+        const { data: existingUser, error: profileError } = await supabase
             .from('profiles')
             .select('*')
             .eq('email', responsePayload.email)
             .single();
 
-        if (existingUser) {
-            // User exists, redirect to their dashboard
+        if (existingUser && !profileError) {
+            // User exists - redirect to their dashboard based on role
             showToast(`Welcome back, ${responsePayload.given_name || 'User'}!`);
             localStorage.setItem('userRole', existingUser.role);
-            setTimeout(() => {
-                redirectToDashboard(existingUser.role);
-            }, 1000);
+            
+            // Small delay then redirect
+            await new Promise(resolve => setTimeout(resolve, 500));
+            redirectToDashboard(existingUser.role);
         } else {
-            // New Google user - show message to contact admin
-            showToast('Please contact your administrator to set up your account.', true);
+            // No profile found - check if there's an auth user
+            showToast('No account found with this Google email. Please sign up first or contact your administrator.', true);
             localStorage.removeItem('googleUser');
         }
 
@@ -403,7 +426,18 @@ function initInputAnimations() {
 // ========================================
 document.addEventListener('DOMContentLoaded', () => {
     createParticles('particles');
+    
+    // Check for existing session on page load
     checkExistingSession();
+    
+    // Also listen for auth state changes (for email confirmation redirects)
+    supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session) {
+            console.log('Auth state changed - signed in:', session);
+            checkExistingSession();
+        }
+    });
+    
     const getSelectedRole = initDropdown();
     initPasswordToggle();
     initForm(getSelectedRole);

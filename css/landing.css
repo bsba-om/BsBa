@@ -117,6 +117,38 @@
     color: var(--dark-text) !important;
 }
 
+/* Refresh Button */
+.nav-refresh-btn {
+    padding: 10px 16px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.navbar.scrolled .nav-refresh-btn {
+    color: var(--medium-text) !important;
+    border-color: var(--border-light);
+}
+
+.nav-refresh-btn::after {
+    display: none !important;
+}
+
+.nav-refresh-btn:hover {
+    color: var(--gold-primary) !important;
+    border-color: var(--gold-primary);
+    transform: rotate(180deg);
+}
+
+.nav-refresh-btn i {
+    font-size: 0.9rem;
+}
+
 /* Mobile Menu Toggle */
 .nav-toggle {
     display: none;
