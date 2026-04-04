@@ -28,130 +28,31 @@
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
-        </div>
-    </nav>
-
-    <section class="hero" id="hero">
-        <div class="hero-bg">
-            <img src="./media/BSBA.jpg" alt="BSBA Campus">
-        </div>
-        <div class="hero-overlay"></div>
-
-        <div class="particles" id="particles"></div>
-
-        <div class="hero-content">
-            <span class="hero-badge">Welcome IBM</span>
-            <h1 class="hero-title">
-                Institute For Business Management<br>
-                <span class="gold-highlight">Student Evaluation System</span>
-            </h1>
-            <p class="hero-subtitle">
-                Empowering excellence in education through comprehensive student performance tracking, evaluation, and assessment reporting.
-            </p>
-
-        </div>
-    </section>
-
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <img src="./media/LOGO.jpg" alt="Logo" class="footer-logo">
-                <span>Student Evaluation System</span>
-            </div>
-            <p>&copy; 2026 CJCM. All Rights Reserved.</p>
-            <ul class="footer-links">
-                <li><a href="#">Privacy Policy</a></li>
-                <li><a href="#">Terms of Service</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </div>
-    </footer>
-
-    <!-- Login Slide Panel -->
-    <div class="login-panel-overlay" id="loginPanelOverlay" style="position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(4px);">
-        <div class="login-slide-panel" id="loginSlidePanel" style="position: absolute; top: 0; right: -380px; width: 340px; height: 100vh; background: linear-gradient(135deg, rgba(212, 168, 67, 0.4), rgba(255, 215, 0, 0.3), rgba(184, 134, 11, 0.35), rgba(240, 214, 138, 0.25)); box-shadow: -8px 0 40px rgba(212, 168, 67, 0.35), -4px 0 20px rgba(0, 0, 0, 0.2); transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); overflow-y: auto; overflow-x: hidden; z-index: 1001; border-radius: 16px 0 0 16px; backdrop-filter: blur(20px); border: 1px solid rgba(212, 168, 67, 0.3); border-right: none;">
-            <!-- Background Image -->
-            <div class="login-bg" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('./media/BSBA.jpg') center/cover no-repeat; opacity: 0.5; z-index: 0; filter: blur(1px);"></div>
-
-            <!-- Gold Gradient Overlay -->
-            <div class="login-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(212, 168, 67, 0.2), rgba(255, 215, 0, 0.15), rgba(184, 134, 11, 0.25), rgba(240, 214, 138, 0.1)); z-index: 1; backdrop-filter: blur(2px);"></div>
-
-            <!-- Animated Border -->
-            <div class="login-border-glow" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(212, 168, 67, 0.3), transparent, rgba(255, 215, 0, 0.2)); z-index: 1; opacity: 0; transition: opacity 0.3s ease; border-radius: 16px 0 0 16px;"></div>
-
-            <!-- Particles -->
-            <div class="login-particles" id="loginParticles" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;"></div>
-
-                <div style="padding: 28px 32px; position: relative; z-index: 3;">
-                <a href="#" class="back-home" id="backHomeBtn" style="display: inline-flex; align-items: center; gap: 8px; color: black; text-decoration: none; font-size: 12px; font-weight: 800; margin-bottom: 16px; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); align-self: flex-start; padding: 8px 16px; border-radius: 12px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2)); backdrop-filter: blur(12px); border: 2px solid rgba(255, 255, 255, 0.4); box-shadow: 0 4px 16px rgba(212, 168, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);">
-                    <i class="fas fa-arrow-left" style="font-size: 10px; color: black;"></i>
-                    <span>Back to Home</span>
-                </a>
-
-                <p style="color: #D4A843; font-size: 20px; margin: 0 0 16px 0; font-weight: 900; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 8px rgba(212, 168, 67, 0.5); letter-spacing: 1px; text-align: center;">Sign in to your account</p>
-
-                <!-- Enhanced Decorative line -->
-                <div style="width: 50px; height: 3px; background: linear-gradient(90deg, #D4A843, #FFD700, #B8860B); border-radius: 2px; margin: 0 auto 20px; box-shadow: 0 2px 8px rgba(212, 168, 67, 0.4);"></div>
-
-                <div class="role-selector" style="margin-bottom: 18px;">
-                    <label class="field-label" style="display: block; font-size: 12px; font-weight: 900; color: white; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Login As</label>
-                    <div class="dropdown-wrapper" id="roleDropdown">
-                        <div class="dropdown-trigger" id="dropdownTrigger" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); border: 3px solid rgba(255, 255, 255, 0.5); border-radius: 14px; cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 8px 24px rgba(212, 168, 67, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4); position: relative; overflow: hidden; box-sizing: border-box;">
-                            <div class="dropdown-trigger-content" style="display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-user-tag dropdown-icon" style="color: #D4A843; font-size: 15px; filter: drop-shadow(0 2px 4px rgba(212, 168, 67, 0.3));"></i>
-                                <span id="selectedRole" style="color: black; font-weight: 600; font-size: 13px;">Select Role</span>
-                            </div>
-                            <i class="fas fa-chevron-down dropdown-arrow" id="dropdownArrow" style="color: white; font-size: 12px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);"></i>
-                        </div>
-                        <div class="dropdown-menu" id="dropdownMenu" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(16px); border: 2px solid rgba(212, 168, 67, 0.3); border-radius: 12px; box-shadow: 0 10px 30px rgba(212, 168, 67, 0.25), 0 6px 16px rgba(0, 0, 0, 0.1); max-height: 0; overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); margin-top: 8px;">
-                            <div class="dropdown-item" data-value="program_head" style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; transition: all 0.3s ease; border-bottom: 1px solid #E8E4D9;">
-                                <div class="dropdown-item-icon" style="width: 28px; height: 28px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: #F0D68A; color: #B8860B;">
-                                    <i class="fas fa-user-tie" style="font-size: 12px;"></i>
-                                </div>
-                                <div class="dropdown-item-info" style="flex: 1;">
-                                    <span class="dropdown-item-title" style="display: block; font-size: 12px; font-weight: 600; color: rgba(45, 45, 45, 0.95);">Program Head</span>
-                                    <span class="dropdown-item-desc" style="display: block; font-size: 10px; color: rgba(45, 45, 45, 0.7);">Department management access</span>
-                                </div>
-                                <i class="fas fa-check check-icon" style="color: #D4A843; opacity: 0; transition: opacity 0.2s ease; font-size: 11px;"></i>
-                            </div>
-                            <div class="dropdown-item" data-value="instructor" style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; transition: all 0.3s ease;">
-                                <div class="dropdown-item-icon" style="width: 28px; height: 28px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: #F0D68A; color: #B8860B;">
-                                    <i class="fas fa-chalkboard-teacher" style="font-size: 12px;"></i>
-                                </div>
-                                <div class="dropdown-item-info" style="flex: 1;">
-                                    <span class="dropdown-item-title" style="display: block; font-size: 12px; font-weight: 600; color: rgba(45, 45, 45, 0.95);">Instructor</span>
-                                    <span class="dropdown-item-desc" style="display: block; font-size: 10px; color: rgba(45, 45, 45, 0.7);">Faculty evaluation access</span>
-                                </div>
-                                <i class="fas fa-check check-icon" style="color: #D4A843; opacity: 0; transition: opacity 0.2s ease; font-size: 11px;"></i>
-                            </div>
                         </div>
                     </div>
-                </div>
 
-                <form class="login-form" id="loginForm" style="flex: 1;">
                     <div class="input-group" style="margin-bottom: 16px;">
-                        <label class="field-label" style="display: block; font-size: 12px; font-weight: 900; color: white; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Email</label>
+                        <label class="field-label" style="display: block; font-size: 11px; font-weight: 800; color: white; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Email</label>
                         <div class="input-wrapper" style="position: relative; display: flex; align-items: center;">
-                            <i class="fas fa-envelope input-icon" style="position: absolute; left: 12px; color: #888888; font-size: 14px; z-index: 2;"></i>
-                            <input type="email" id="username" placeholder="Enter your email" required style="width: 100%; padding: 12px 12px 12px 40px; border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 13px; color: #2D2D2D; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); outline: none; box-shadow: 0 6px 20px rgba(212, 168, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3); box-sizing: border-box;">
+                            <i class="fas fa-envelope input-icon" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: rgba(212, 168, 67, 0.7); font-size: 16px; z-index: 2; transition: all 0.3s ease;"></i>
+                            <input type="email" id="username" placeholder="Enter your email" required style="width: 100%; padding: 16px 18px 16px 52px; border: 3px solid rgba(255, 255, 255, 0.6); border-radius: 16px; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; color: #2D2D2D; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); outline: none; box-shadow: 0 8px 24px rgba(212, 168, 67, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.7); box-sizing: border-box; position: relative;">
                             <div class="input-focus-line" style="position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: #D4A843; transition: width 0.3s ease;"></div>
                         </div>
                     </div>
 
                     <div class="input-group" style="margin-bottom: 16px;">
-                        <label class="field-label" style="display: block; font-size: 12px; font-weight: 900; color: white; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Password</label>
+                        <label class="field-label" style="display: block; font-size: 11px; font-weight: 800; color: white; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Password</label>
                         <div class="input-wrapper" style="position: relative; display: flex; align-items: center;">
-                            <i class="fas fa-lock input-icon" style="position: absolute; left: 12px; color: #888888; font-size: 14px; z-index: 2;"></i>
-                            <input type="password" id="password" placeholder="Enter your password" required style="width: 100%; padding: 12px 40px 12px 40px; border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 13px; color: #2D2D2D; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); outline: none; box-shadow: 0 6px 20px rgba(212, 168, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3); box-sizing: border-box;">
-                            <button type="button" class="toggle-password" id="togglePassword" style="position: absolute; right: 12px; background: none; border: none; color: #888888; cursor: pointer; font-size: 14px; padding: 4px; transition: all 0.2s ease;">
+                            <i class="fas fa-lock input-icon" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: rgba(212, 168, 67, 0.7); font-size: 16px; z-index: 2; transition: all 0.3s ease;"></i>
+                            <input type="password" id="password" placeholder="Enter your password" required style="width: 100%; padding: 16px 52px 16px 52px; border: 3px solid rgba(255, 255, 255, 0.6); border-radius: 16px; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; color: #2D2D2D; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); outline: none; box-shadow: 0 8px 24px rgba(212, 168, 67, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.7); box-sizing: border-box; position: relative;">
+                            <button type="button" class="toggle-password" id="togglePassword" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(212, 168, 67, 0.4); color: rgba(212, 168, 67, 0.9); cursor: pointer; font-size: 12px; padding: 6px 8px; transition: all 0.3s ease; border-radius: 6px; backdrop-filter: blur(8px); z-index: 3; box-shadow: 0 4px 12px rgba(212, 168, 67, 0.2);">
                                 <i class="fas fa-eye"></i>
                             </button>
                             <div class="input-focus-line" style="position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: #D4A843; transition: width 0.3s ease;"></div>
                         </div>
                     </div>
 
-                    <a href="#" class="forgot-link" id="forgotPasswordBtn" style="color: white; text-decoration: none; font-size: 12px; font-weight: 800; transition: all 0.4s ease; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; margin-bottom: 20px; display: block; text-align: right;">Forgot Password?</a>
+                    <a href="#" class="forgot-link" id="forgotPasswordBtn" style="color: white; text-decoration: none; font-size: 11px; font-weight: 700; transition: all 0.4s ease; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; margin-bottom: 16px; display: block; text-align: right;">Forgot Password?</a>
 
                     <button type="submit" class="login-btn" id="loginBtn" style="width: 100%; padding: 12px 16px; background: linear-gradient(135deg, #D4A843, #FFD700, #B8860B, #F0D68A, #FFF8DC); border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 12px; color: #2D2D2D; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 8px 32px rgba(212, 168, 67, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; overflow: hidden; margin-bottom: 20px; transform: translateY(0); box-sizing: border-box; text-transform: uppercase; letter-spacing: 1px;">
                         <span class="btn-text" style="position: relative; z-index: 2; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">Sign In</span>
@@ -166,8 +67,8 @@
 
 
 
-                <div class="login-footer" style="text-align: center; padding: 16px 0; margin-top: 20px;">
-                    <p style="margin: 0; font-size: 13px; color: white; font-weight: 800; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Need help? <a href="#" id="contactAdminBtn" style="color: #FFD700; text-decoration: none; font-weight: 900; transition: all 0.4s ease; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Contact Administrator</a></p>
+                <div class="login-footer" style="text-align: center; padding: 16px 0; margin-top: 0;">
+                    <p style="margin: 0; font-size: 13px; color: white; font-weight: 800; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Need help? <a href="#" id="contactAdminBtn" style="color: #FFD700; text-decoration: none; font-weight: 900; transition: all 0.4s ease; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'; this.style.textShadow='0 0 12px rgba(255, 215, 0, 0.8), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';" onmouseout="this.style.transform='scale(1)'; this.style.textShadow='0 0 8px rgba(255, 215, 0, 0.5), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';">Contact Administrator</a></p>
                 </div>
                 </div>
         </div>
@@ -461,6 +362,11 @@
                     75% { transform: translateY(-12px) rotate(0.5deg); }
                 }
 
+                @keyframes textGlow {
+                    0% { filter: drop-shadow(0 0 5px rgba(212, 168, 67, 0.5)); }
+                    100% { filter: drop-shadow(0 0 15px rgba(212, 168, 67, 0.8)); }
+                }
+
                 @keyframes pulseGlow {
                     0%, 100% {
                         box-shadow: 0 0 20px rgba(212, 168, 67, 0.3), 0 0 40px rgba(255, 215, 0, 0.2);
@@ -493,9 +399,21 @@
                 }
 
                 input:focus {
-                    transform: translateY(-3px) scale(1.01);
-                    box-shadow: 0 12px 28px rgba(212, 168, 67, 0.3) !important;
-                    border-color: rgba(212, 168, 67, 0.8) !important;
+                    transform: translateY(-4px) scale(1.02);
+                    box-shadow: 0 16px 32px rgba(212, 168, 67, 0.4) !important;
+                    border-color: rgba(212, 168, 67, 0.9) !important;
+                    background: rgba(255, 255, 255, 1) !important;
+                }
+
+                input:focus + .input-icon,
+                input:focus ~ .input-icon {
+                    color: #D4A843 !important;
+                    transform: scale(1.1);
+                }
+
+                input:focus + .input-icon {
+                    color: #D4A843 !important;
+                    transform: scale(1.1);
                 }
 
                 .forgot-link:hover {
@@ -515,8 +433,20 @@
             window.openLoginPanel = function(event) {
                 originalOpenFunction(event);
                 setTimeout(() => {
-                    if (document.getElementById('loginParticles').children.length === 0) {
+                    if (document.getElementById('loginParticles') && document.getElementById('loginParticles').children.length === 0) {
                         createLoginParticles();
+                    }
+                    // Reset dropdown state when panel opens
+                    const dropdownMenu = document.getElementById('dropdownMenu');
+                    if (dropdownMenu) {
+                        dropdownMenu.style.maxHeight = '0px';
+                        dropdownMenu.style.padding = '0px';
+                        dropdownMenu.style.borderWidth = '0px';
+                        dropdownMenu.style.marginTop = '0px';
+                        const dropdownArrow = document.getElementById('dropdownArrow');
+                        if (dropdownArrow) {
+                            dropdownArrow.style.transform = 'rotate(0deg)';
+                        }
                     }
                 }, 400);
             };
